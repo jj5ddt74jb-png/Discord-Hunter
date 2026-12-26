@@ -6,80 +6,71 @@
 <title>Discord Hunter</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080a0d;color:#eee;font-family:monospace;padding:20px}
-.container{max-width:600px;margin:auto}
-h1{text-align:center;color:#35df72}
-p{text-align:center;color:#aaa}
+body{margin:0;background:#080a0d;color:#eee;font-family:monospace;padding:18px}
+main{max-width:650px;margin:auto}
+h1{text-align:center;color:#39e879}
+p{text-align:center;color:#888}
 .panel{background:#111820;border:1px solid #26333d;border-radius:12px;padding:15px;margin:15px 0}
-select,button{padding:12px;border-radius:8px;border:1px solid #34414b;background:#18222c;color:white;font-size:15px}
+select,button{padding:11px;border-radius:7px;border:1px solid #34414b;background:#18222c;color:white}
 button{cursor:pointer}
-.generate{background:#16853c;width:100%;margin-top:12px;font-weight:bold}
-.results{direction:ltr;text-align:left}
-.item{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #293039;gap:8px}
-.name{color:#ff7777;font-size:18px;font-weight:bold}
-.status{color:#aaa;font-size:12px}
+.generate{background:#16853c;width:100%;margin-top:15px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid #293039;direction:ltr}
+.name{color:#eee;font-size:19px;font-weight:bold}
+.status{color:#ffbd55;font-size:12px}
 .copy{background:#263746}
 .check{background:#176b38}
-small{color:#777}
 </style>
 </head>
 <body>
-<div class="container">
+<main>
 <h1>DISCORD HUNTER</h1>
-<p>مولّد اليوزرات الثلاثية والرباعية</p>
+<p>USERNAME GENERATOR</p>
 
-<div class="panel">
-<label>طول اليوزر:</label>
+<section class="panel">
+<label>الطول:</label>
 <select id="length">
 <option value="3">ثلاثي</option>
 <option value="4" selected>رباعي</option>
 </select>
-
 <br><br>
-<label>عدد النتائج:</label>
+<label>العدد:</label>
 <select id="count">
 <option>20</option>
 <option>50</option>
 <option>100</option>
 </select>
+<button class="generate" onclick="generate()">GENERATE</button>
+</section>
 
-<button class="generate" onclick="generate()">توليد اليوزرات</button>
-</div>
-
-<div class="panel">
+<section class="panel">
 <div style="display:flex;justify-content:space-between">
-<b>النتائج</b>
+<b>RESULTS</b>
 <button onclick="copyAll()">نسخ الكل</button>
 </div>
-<div id="results" class="results"></div>
-</div>
-<p><small>الأحمر: لم يتم التحقق — الأخضر: زر فتح صفحة التحقق الرسمي</small></p>
-</div>
+<div id="results"></div>
+</section>
+<p>الأصفر: لم يتم التحقق من التوفر</p>
+</main>
 
 <script>
 const chars="abcdefghijklmnopqrstuvwxyz0123456789";
 let usernames=[];
 
-function makeName(length){
- let name="";
- for(let i=0;i<length;i++){
-  name+=chars[Math.floor(Math.random()*chars.length)];
- }
- return name;
+function makeName(n){
+ let s="";
+ for(let i=0;i<n;i++)
+ s+=chars[Math.floor(Math.random()*chars.length)];
+ return s;
 }
 
 function generate(){
- const length=Number(document.getElementById("length").value);
- const count=Number(document.getElementById("count").value);
- const results=document.getElementById("results");
- const set=new Set();
-
- while(set.size<count){
-  set.add(makeName(length));
- }
-
+ let n=+document.getElementById("length").value;
+ let count=+document.getElementById("count").value;
+ let set=new Set();
+ while(set.size<count)set.add(makeName(n));
  usernames=[...set];
- results.innerHTML="";
+ const results=document.getElementById("results");
+ results.replaceChildren();
 
  usernames.forEach(name=>{
   const row=document.createElement("div");
@@ -101,28 +92,29 @@ function generate(){
   const check=document.createElement("button");
   check.className="check";
   check.textContent="تحقق";
-  check.onclick=()=>{
+  check.onclick=async()=>{
+   await copyText(name);
    window.open("https://discord.com/register","_blank");
+   status.textContent="تحقق يدويًا في ديسكورد";
   };
 
   row.append(title,status,copy,check);
-  results.appendChild(row);
+  results.append(row);
  });
 }
 
-async function copyText(text){
+async function copyText(value){
  try{
-  await navigator.clipboard.writeText(text);
-  alert("تم النسخ: "+text);
- }catch(e){
-  prompt("انسخ اليوزر:",text);
+  await navigator.clipboard.writeText(value);
+  alert("تم النسخ: "+value);
+ }catch{
+  prompt("انسخ اليوزر:",value);
  }
 }
 
 function copyAll(){
- copyText(usernames.join("\n"));
+ if(usernames.length)copyText(usernames.join("\n"));
 }
-
 generate();
 </script>
 </body>
